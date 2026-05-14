@@ -10,24 +10,35 @@ type User = {
   lastName: string;
   birthDate: string;
 };
-function isRecipe(data: any): data is Recipe {
-  return (
-    typeof data === "object" &&
-    data !== null &&
-    typeof data.id === "number" &&
-    typeof data.name === "string" &&
-    typeof data.userId === "number"
-  );
+// Funzione che ha typeguard cosi da valòidare cosa arriva durante la chiamata api 
+function isRecipe(data: unknown): data is Recipe {
+    if(data &&
+        typeof data === "object" &&
+        data !== null &&
+        "id" in data &&
+        typeof data.id === "number" &&
+        "name" in data && 
+        typeof data.name === "string" &&
+        "userId" in data &&
+        typeof data.userId === "number"
+
+    ){
+        return true
+    }
+    return false
+
+
 }
 
 async function getChefBirthday(id: number): Promise<string | null> {
   try {
     // Recupera la ricetta
     const recipeResponse = await fetch(`https://dummyjson.com/recipes/${id}`);
-
+    // qui controlla se la chiamata è andata ok se no lancia un errore dentro try per far in modo che in catch venga preso e letto
     if (!recipeResponse.ok) {
       throw new Error("Errore nel recupero della ricetta");
     }
+    // qui diamo il type unknown a data cosi typescript non ci da type any che toglie tutti i controlli di typescript
 
     const data: unknown = await recipeResponse.json();
     if(!isRecipe(data)){
